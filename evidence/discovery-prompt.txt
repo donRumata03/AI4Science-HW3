@@ -1,0 +1,1 @@
+Which available GPU should I use for a 1 GiB, six-minute ML job with zero rental budget? Compare local CUDA, Vast.ai and DataSphere Jobs using current availability and estimated FLOPs per dollar. Inspect resources now and answer briefly.

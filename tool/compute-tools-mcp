@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Copy into AI4Science/bin/ alongside the server in AI4Science/src/.
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PY="$REPO/.venv/bin/python"
+[ -x "$PY" ] || PY="$(command -v python3 || command -v python)"
+exec "$PY" "$REPO/src/compute_tools_mcp.py" "$@"

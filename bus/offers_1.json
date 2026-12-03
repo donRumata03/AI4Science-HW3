@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-12-03T17:38:20.612640+00:00",
+  "request": {
+    "min_vram_gib": 1.0,
+    "hours": 0.1,
+    "budget_usd": 0.0,
+    "min_peak_tflops": 0.0,
+    "disk_gb": 40
+  },
+  "sources": {
+    "local": "CUDA allocation succeeded",
+    "vast": "VAST_API_KEY not configured",
+    "datasphere": "Set DATASPHERE_PROJECT_ID and manually confirmed DATASPHERE_ALLOWED_CONFIGS"
+  },
+  "candidates": [
+    {
+      "id": "local:0",
+      "backend": "local",
+      "gpu": "NVIDIA GeForce RTX 3060 Ti",
+      "vram_gib": 6.958984375,
+      "total_vram_gib": 7.9993896484375,
+      "usd_hour": 0.0,
+      "peak_tflops": 32.4,
+      "availability": "CUDA allocation succeeded on this host",
+      "launch_hint": "Run locally on CUDA device 0; no remote access implied",
+      "eligible": true,
+      "reasons": [],
+      "estimated_usd": 0.0,
+      "tflop_per_usd": null
+    }
+  ],
+  "selected_id": "local:0",
+  "assumptions": [
+    "Single GPU; comparable dense FP16 tensor peak, not measured training speed",
+    "Limited returned Vast offers, not global market optimum; disk estimate included; traffic excluded",
+    "DataSphere public RUB tariffs converted with user supplied FX; grants and account limits not checked",
+    "Local zero means zero rental cost, not free electricity; availability is a point-in-time probe",
+    "Hours is a rental window, not a workload runtime prediction; no multi-GPU scheduling",
+    "Plan only: no money spent, reservation or job submitted"
+  ]
+}

@@ -1,0 +1,1 @@
+{"selected_correct": true, "expected": "local:0", "snapshot_time": "2026-12-03T17:38:20.612640+00:00", "scope": "ranking on saved snapshot only; not proof of capacity or actual runtime"}
