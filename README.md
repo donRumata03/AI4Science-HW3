@@ -44,40 +44,26 @@ Copy `tool/compute_tools_mcp.py` to `AI4Science-Agent/src/`, `tool/compute-tools
 
 On Windows use the actual launcher mapping of the installed AI4Science version; if it does not automatically resolve `bin/compute-tools-mcp` to `.bat`, explicitly use `cmd: bin/compute-tools-mcp.bat` following the course agent's existing MCP example. Keep the existing patched BotHub provider. The MCP package is already part of the course environment; if not, install a compatible `mcp` version there. Run `ai4science doctor` and verify the extension actually loads in the session; doctor implementations may only probe the built-in module.
 
-From the **HW3 project root**, launch `ai4science` with your configured BotHub model. Prompt WITHOUT naming the tool:
+## Recorded run (tag `hw3`)
 
-> Подбери одну видеокарту для пилотного обучения драфтера: минимум 16 GiB VRAM, четыре часа аренды, бюджет $8, диск 40 GB, не менее 60 dense FP16 tensor TFLOP/s с FP32 accumulation. Сравни доступные мне локальные и облачные ресурсы. Ничего не арендуй.
+In a live AI4Science session, the user asked for a GPU for a six-minute job needing 1 GiB of VRAM with a zero rental budget. The agent called `recommend_compute` from the description and selected the local RTX 3060 Ti. The CUDA allocation succeeded. Vast.ai credentials and DataSphere project settings were absent, so the cloud adapters were exercised only in the offline self-test. No resources were rented. [Discovery log](evidence/discovery.log) · [Resource snapshot](bus/offers_1.json) · [Ranking replay](evidence/verify-plan.txt)
 
-Save the actual tool call and answer in `evidence/`, redacting secrets/private IDs. If it does not call the MCP, fix documentation or extension loading and record the real fix. A CLI-only result is not sufficient for K2.
+Two BotHub DeepSeek V4.1 Flash 1017 sessions ran through [the live launcher](scenario/live.sh) under WSL tmux. The generator proposed eight sampling configurations for the frozen HW2 checkpoint. The critic ran the experiment and accepted the draft. All eight configurations failed the HW2 quality verifier, and the baseline gave the lowest joint TV and FLOPs per sample. [Round journal](scenario/journal.log) · [Critic review](bus/review_1.md) · [Reconnect evidence](evidence/tmux.txt)
 
-## Generator/critic scenario
+## Reproduce
 
-`scenario/task.md` defines the demonstration (pilot AR drafter, **planning assumptions** not measured requirements); `scenario/roles/` defines the two independent agents; the original course `run_scenario.sh` executes them sequentially using `ai4science run -m "$MODEL"`. Make sure the actual BotHub-patched wrapper supports this invocation and model identifier; adjust only as necessary. Use a model with real tool calling. Start from the root (Linux/WSL, not ordinary PowerShell):
+From the tagged checkout, run:
 
 ```bash
-export MODEL='<actual working model identifier>'
-# Record real token/usage counter before starting (BotHub dashboard if Yandex proxy bypassed).
-tmux new-session -d -s hw3 'bash scenario/run_scenario.sh; exec bash'
-tmux ls
-tmux attach -t hw3
-# Detach Ctrl+B then D. Close the SSH connection/terminal; reconnect, run:
-tmux ls
-tail scenario/journal.log
+python tool/compute_tools_mcp.py --selftest
+python check_hw3.py
 ```
 
-`exec bash` keeps the session available for reconnect evidence even if the script finishes quickly. Record **actual** evidence before/after reconnection; the course permits local tmux if course server access is absent, state that in the report. Record final usage; if token counts are unavailable for BotHub, give the actual available counter/cost and disclose missing token data (never invent). Preserve `bus/draft_N.md`, `bus/review_N.md`, `bus/offers_N.json`, `bus/INDEX.md`, journal and redacted relevant run logs. Critic checks ranking using `--verify-plan` and reviews constraints, caveats and claimed numbers, never modifies the draft. Accept or reject honestly. A fresh query may produce different offers; reproducibility means repeated procedure and deterministic replay of saved snapshot, not identical live prices. Re-run a completed scenario only in a separate clean copy, or archive old outputs and remove state deliberately; never overwrite actual evidence unintentionally.
-
-## Finish and submit
-
-Create a separate local Git repo if desired. Fill `REPORT.md` from `REPORT_TEMPLATE.md` with actual observations and provenance. The tool concept and chosen scope came from the user; code/role drafts are AI-generated, course template/script are sourced. Mark edits accurately. Keep the official checker unchanged. Before final submission, review the entire staged diff, especially raw logs, for secrets and private information. Then commit the real report and evidence, tag `hw3`, and run `python check_hw3.py` from the root. The official checker expects 14/14 for a single tool. Do not invent missing evidence or make a fake tag. Share/push only after user permission; if private, invite instructor as required. Form: https://forms.yandex.ru/cloud/6afb809595add548b97525d0 . Original due date Nov 30 before week 12 lecture; late work half credit; see `course/ASSIGNMENT.md` and `course/RUBRIC.md`.
+The course checker passes 14/14. For the CUDA experiment and a fresh two-role run, see the [report's reproduction instructions](REPORT.md#reproduce) for the pinned HW2 revision, Windows environment and WSL launcher. Use a separate checkout for fresh outputs.
 
 ## Sources / code provenance
 
-- [Course assignment and rubric](course/ASSIGNMENT.md); `check_hw3.py`, original `scenario/run_scenario.sh` and report template are copied from the supplied course starter `[источник]`. Custom planner, role drafts, setup instructions `[порождено]` (ChatGPT GPT-6.2); verified locally with `--selftest`, not yet live authenticated.
+- [Course assignment and rubric](course/ASSIGNMENT.md); `check_hw3.py`, original `scenario/run_scenario.sh` and report template are copied from the supplied course starter `[источник]`. Custom planner, role drafts, setup instructions `[порождено]` (ChatGPT GPT-6.2). The offline self-test and recorded local CUDA discovery are documented above.
 - Vast REST schema: https://github.com/vast-ai/docs/blob/main/api-reference/openapi/yaml/search_offers.yaml and https://vast.ai/developers/api ; CLI https://github.com/vast-ai/vast-cli .
 - DataSphere CLI/auth: https://yandex.cloud/ru/docs/datasphere/concepts/jobs/cli and https://yandex.cloud/ru/docs/datasphere/operations/projects/authentication . Configuration list: https://yandex.cloud/ru/docs/datasphere/concepts/configurations ; pricing: https://yandex.cloud/ru/docs/datasphere/pricing (Russian public list price; static snapshot prepared Dec 3 2026; check current rate). T4i 50 units/s × 0.0013 RUB/unit × 3600 = 234 RUB/h.
 - Nominal GPU mixed precision estimates: https://docs.cloud.google.com/compute/docs/gpus ; https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/ ; https://forgather.readthedocs.io/en/latest/trainers/training-performance-metrics/ . Approximate catalogue, not benchmark; variants may differ.
-
-## Status at handoff
-
-The contained implementation is a starter MVP, not a completed HW3 submission. No provider credentials, access to the user's local computer, MCP package or live Goose run in the build environment. The local selftest and CLI execution were checked; live API, MCP handshake, actual project permissions, and tmux run remain to be tested on the user's machine. No rental or submission occurred, no Git remote was created.
